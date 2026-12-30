@@ -12,20 +12,26 @@ Class {
 LaunchpadClapCommandTest >> contextExecuting: arguments [
 
   | context |
-  context := ClapContext withPragmaCommands
-               arguments: arguments;
-               yourself.
+  context := self contextFor: arguments.
   self runMemoryLoggerDuring: [ context execute ].
   ^ context
+]
+
+{ #category : 'private' }
+LaunchpadClapCommandTest >> contextFor: arguments [
+  "Don't look for the command using its pragma, it is not available when measuring the coverage"
+
+  ^ ( ClapContext withAll: { LaunchpadClapCommand commandSpecification } )
+      arguments: arguments;
+      yourself
 ]
 
 { #category : 'tests' }
 LaunchpadClapCommandTest >> testDoNotExitWhenTheApplicationIsStillRunning [
 
   | context |
-  context := ClapContext withPragmaCommands
+  context := ( self contextFor: #( 'launchpad' 'start' 'broken' '-wait' ) )
                beObeyingExits;
-               arguments: #( 'launchpad' 'start' 'broken' '-wait' );
                yourself.
   self runMemoryLoggerDuring: [ context execute ].
   runningApplication := LaunchpadApplication currentlyRunning.
