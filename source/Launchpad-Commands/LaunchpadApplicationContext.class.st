@@ -75,11 +75,11 @@ LaunchpadApplicationContext >> initializeHandling: aCommandLine writingTo: outpu
 { #category : 'accessing' }
 LaunchpadApplicationContext >> nextCommandLineArgumentIfNone: aFailBlock [
 
-	commandLine withFirstArgument: [ :argument | 
-		commandLine := commandLine copySubcommand.
-		^ argument
-		].
-	^ aFailBlock value
+  commandLine withFirstArgument: [ :argument |
+      commandLine := CommandLineArguments withArguments: commandLine arguments allButFirst.
+      ^ argument
+    ].
+  ^ aFailBlock value
 ]
 
 { #category : 'enumerating' }

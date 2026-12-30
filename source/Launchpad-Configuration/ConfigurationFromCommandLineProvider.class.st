@@ -37,8 +37,13 @@ ConfigurationFromCommandLineProvider >> reloadConfiguration [
 { #category : 'resolving' }
 ConfigurationFromCommandLineProvider >> valueFor: aConfigurationParameter ifFound: aPresentBlock ifNone: aFailBlock [
 
-	^ commandLine optionAt: aConfigurationParameter commandLineArgumentName
-		  ifPresent: aPresentBlock
-		  ifAbsent: [ 
-		  nextProvider valueFor: aConfigurationParameter ifFound: aPresentBlock ifNone: aFailBlock ]
+  | value |
+  value := commandLine
+             optionAt: aConfigurationParameter commandLineArgumentName
+             ifAbsent: [
+               ^ nextProvider
+                   valueFor: aConfigurationParameter
+                   ifFound: aPresentBlock
+                   ifNone: aFailBlock ].
+  ^ aPresentBlock value: value
 ]
