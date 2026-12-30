@@ -1,9 +1,9 @@
-FROM ghcr.io/ba-st/pharo-loader:v13.1.2 AS loader
+FROM ghcr.io/ba-st/pharo-loader:v14.0.1 AS loader
 
 COPY --chown=pharo:users ./source ./source
 COPY --chown=pharo:users ./.git/ ./.git/
 RUN pharo metacello install gitlocal://./source \
-  BaselineOfLaunchpad --groups=Examples
+  Launchpad --groups Examples
 
 FROM launchpad:sut
 
