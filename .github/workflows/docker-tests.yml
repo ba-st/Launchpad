@@ -10,5 +10,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
+      # Pharo 14 can't load code using gitlocal:// from a detached HEAD, as in pull requests
+      - name: Switch to a branch
+        run: git switch --force-create docker-tests
       - name: Run tests using Docker
         run: ./.docker/pharo/docker-tests.sh
