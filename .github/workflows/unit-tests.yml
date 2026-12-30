@@ -4,44 +4,6 @@ on:
   - pull_request
   - workflow_dispatch
 jobs:
-   unit-tests-pharo-10:
-    runs-on: ubuntu-latest
-    name: Pharo64-10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Load Image and Run Tests
-        uses: ba-st-actions/pharo-ci@v10
-        with:
-          entrypoint: ./scripts/test.sh
-          spec: .smalltalkci/.unit-tests.ston
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        timeout-minutes: 15
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          name: Unit-Tests-Pharo-10
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: unit
-   unit-tests-pharo-11:
-    runs-on: ubuntu-latest
-    name: Pharo64-11
-    steps:
-      - uses: actions/checkout@v7
-      - name: Load Image and Run Tests
-        uses: ba-st-actions/pharo-ci@v11
-        with:
-          entrypoint: ./scripts/test.sh
-          spec: .smalltalkci/.unit-tests.ston
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        timeout-minutes: 15
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          name: Unit-Tests-Pharo-11
-          token: ${{ secrets.CODECOV_TOKEN }}
-          flags: unit
    unit-tests-pharo-12:
     runs-on: ubuntu-latest
     name: Pharo64-12
@@ -78,5 +40,24 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           name: Unit-Tests-Pharo-13
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: unit
+   unit-tests-pharo-14:
+    runs-on: ubuntu-latest
+    name: Pharo64-14
+    steps:
+      - uses: actions/checkout@v7
+      - name: Load Image and Run Tests
+        uses: ba-st-actions/pharo-ci@v14
+        with:
+          entrypoint: ./scripts/test.sh
+          spec: .smalltalkci/.unit-tests.ston
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        timeout-minutes: 15
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          name: Unit-Tests-Pharo-14
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: unit

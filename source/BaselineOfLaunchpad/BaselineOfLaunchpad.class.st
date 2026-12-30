@@ -20,7 +20,9 @@ BaselineOfLaunchpad >> baseline: spec [
 
   <baseline>
   spec for: #pharo do: [
-      spec postLoadDoIt: #addLaunchpadLogRecordAsGlobalAndConfigureTransientClasses.
+      spec
+        preLoadDoIt: #closeWelcomeWindow;
+        postLoadDoIt: #addLaunchpadLogRecordAsGlobalAndConfigureTransientClasses.
       self
         setUpDependencies: spec;
         setUpPackages: spec.
@@ -31,19 +33,7 @@ BaselineOfLaunchpad >> baseline: spec [
         group: 'default' with: 'Development'
     ].
 
-  spec for: #'pharo10.x' do: [ self setUpPharo10Packages: spec ].
-  spec for: #'pharo11.x' do: [
-      self setUpPharo11Packages: spec.
-      spec preLoadDoIt: #closeWelcomeWindow
-    ].
-  spec for: #'pharo12.x' do: [
-      self setUpPharo11Packages: spec.
-      spec preLoadDoIt: #closeWelcomeWindow
-    ].
-  spec for: #'pharo13.x' do: [
-      self setUpPharo11Packages: spec.
-      spec preLoadDoIt: #closeWelcomeWindow
-    ]
+  spec for: #'pharo14.x' do: [ self setUpClapPackages: spec ]
 ]
 
 { #category : 'post-load actions' }
@@ -70,25 +60,39 @@ BaselineOfLaunchpad >> projectClass [
 ]
 
 { #category : 'baselines' }
+BaselineOfLaunchpad >> setUpClapPackages: spec [
+  "Since Pharo 14 the commands available on the command line must be Clap applications"
+
+  spec
+    package: 'Launchpad-Commands-Clap' with: [ spec requires: 'Launchpad-Commands' ];
+    group: 'Deployment' with: 'Launchpad-Commands-Clap'.
+
+  spec
+    package: 'Launchpad-Commands-Clap-Tests'
+    with: [ spec requires: #( 'Launchpad-Commands-Clap' 'Launchpad-Commands-Tests' ) ];
+    group: 'Tests' with: 'Launchpad-Commands-Clap-Tests'
+]
+
+{ #category : 'baselines' }
 BaselineOfLaunchpad >> setUpDependencies: spec [
 
   spec
-    baseline: 'Buoy' with: [ spec repository: 'github://ba-st/Buoy:v8' ];
+    baseline: 'Buoy' with: [ spec repository: 'github://ba-st/Buoy:v9' ];
     project: 'Buoy-Deployment' copyFrom: 'Buoy' with: [ spec loads: 'Deployment' ];
     project: 'Buoy-SUnit' copyFrom: 'Buoy' with: [ spec loads: 'Dependent-SUnit-Extensions' ];
     project: 'Buoy-Tools' copyFrom: 'Buoy' with: [ spec loads: 'Tools' ].
 
   spec
-    baseline: 'Bell' with: [ spec repository: 'github://ba-st/Bell:v4' ];
+    baseline: 'Bell' with: [ spec repository: 'github://ba-st/Bell:v5' ];
     project: 'Bell-Deployment' copyFrom: 'Bell' with: [ spec loads: 'Deployment' ];
     project: 'Bell-SUnit' copyFrom: 'Bell' with: [ spec loads: 'Dependent-SUnit-Extensions' ].
 
   spec
-    baseline: 'INIParser' with: [ spec repository: 'github://ba-st-dependencies/INI-Parser:v3' ];
+    baseline: 'INIParser' with: [ spec repository: 'github://ba-st-dependencies/INI-Parser:v4' ];
     project: 'INIParser-Deployment' copyFrom: 'INIParser' with: [ spec loads: 'Deployment' ].
 
   spec
-    baseline: 'Hyperspace' with: [ spec repository: 'github://ba-st/Hyperspace:v8' ];
+    baseline: 'Hyperspace' with: [ spec repository: 'github://ba-st/Hyperspace:v9' ];
     project: 'Hyperspace-SUnit'
     copyFrom: 'Hyperspace'
     with: [ spec loads: 'Dependent-SUnit-Extensions' ]
@@ -97,43 +101,41 @@ BaselineOfLaunchpad >> setUpDependencies: spec [
 { #category : 'baselines' }
 BaselineOfLaunchpad >> setUpDeploymentPackages: spec [
 
-	spec
-		package: 'Launchpad-Configuration-Pharo-Extensions';
-		group: 'Deployment'
-		with: 'Launchpad-Configuration-Pharo-Extensions'.
+  spec
+    package: 'Launchpad-Configuration-Pharo-Extensions';
+    group: 'Deployment' with: 'Launchpad-Configuration-Pharo-Extensions'.
 
-	spec
-		package: 'Launchpad-Configuration' with: [
-			spec requires:
-					#( 'Bell-Deployment' 'INIParser-Deployment'
-					   'Buoy-Deployment' 'Launchpad-Configuration-Pharo-Extensions' ) ];
-		group: 'Deployment' with: 'Launchpad-Configuration'.
+  spec
+    package: 'Launchpad-Configuration' with: [
+        spec requires:
+            #( 'Bell-Deployment' 'INIParser-Deployment' 'Buoy-Deployment' 'Launchpad-Configuration-Pharo-Extensions' )
+      ];
+    group: 'Deployment' with: 'Launchpad-Configuration'.
 
-	spec
-		package: 'Launchpad-Applications'
-		with: [ spec requires: 'Bell-Deployment' ];
-		group: 'Deployment' with: 'Launchpad-Applications'.
+  spec
+    package: 'Launchpad-Applications' with: [ spec requires: 'Bell-Deployment' ];
+    group: 'Deployment' with: 'Launchpad-Applications'.
 
-	spec
-		package: 'Launchpad-Commands' with: [
-			spec requires:
-					#( 'Launchpad-Applications' 'Launchpad-Configuration' ) ];
-		group: 'Deployment' with: 'Launchpad-Commands'.
+  spec
+    package: 'Launchpad-Commands'
+    with: [ spec requires: #( 'Launchpad-Applications' 'Launchpad-Configuration' ) ];
+    group: 'Deployment' with: 'Launchpad-Commands'.
 
-	spec
-		package: 'Launchpad-Commands-Pharo'
-		with: [ spec requires: 'Launchpad-Commands' ];
-		group: 'Deployment' with: 'Launchpad-Commands-Pharo'.
+  spec
+    package: 'Launchpad-Commands-Pharo' with: [ spec requires: 'Launchpad-Commands' ];
+    group: 'Deployment' with: 'Launchpad-Commands-Pharo'.
 
-	spec
-		package: 'Launchpad-Tracing-Pharo'
-		with: [ spec requires: 'Launchpad-Applications' ];
-		group: 'Deployment' with: 'Launchpad-Tracing-Pharo'.
+  spec
+    package: 'Launchpad-Tracing-Pharo' with: [ spec requires: 'Launchpad-Applications' ];
+    group: 'Deployment' with: 'Launchpad-Tracing-Pharo'.
 
-	spec
-		package: 'Launchpad-Tracing'
-		with: [ spec requires: 'Launchpad-Tracing-Pharo' ];
-		group: 'Deployment' with: 'Launchpad-Tracing'
+  spec
+    package: 'Launchpad-Tracing' with: [ spec requires: 'Launchpad-Tracing-Pharo' ];
+    group: 'Deployment' with: 'Launchpad-Tracing'.
+
+  spec
+    package: 'Launchpad-Tracing-Fuel' with: [ spec requires: 'Launchpad-Tracing' ];
+    group: 'Deployment' with: 'Launchpad-Tracing-Fuel'
 ]
 
 { #category : 'baselines' }
@@ -147,41 +149,16 @@ BaselineOfLaunchpad >> setUpExamplePackages: spec [
 { #category : 'baselines' }
 BaselineOfLaunchpad >> setUpPackages: spec [
 
-	self
-		setUpDeploymentPackages: spec;
-		setUpExamplePackages: spec;
-		setUpSUnitPackages: spec;
-		setUpTestPackages: spec.
-		
-	spec group: 'Tools' with: 'Buoy-Tools'
-]
+  self
+    setUpDeploymentPackages: spec;
+    setUpExamplePackages: spec;
+    setUpSUnitPackages: spec;
+    setUpTestPackages: spec.
 
-{ #category : 'baselines' }
-BaselineOfLaunchpad >> setUpPharo10Packages: spec [
-
-	spec
-		package: 'Launchpad-Tracing-Fuel-Legacy' with: [ spec requires: 'Launchpad-Tracing' ];
-		group: 'Deployment' with: 'Launchpad-Tracing-Fuel-Legacy';
-		group: 'Tests' with: 'Launchpad-Tracing-Fuel-Legacy'.
-
-	spec
-		package: 'Launchpad-Development-Tools'
-		with: [ spec requires: #( 'Launchpad-Applications' 'Launchpad-Configuration' ) ];
-		group: 'Tools' with: 'Launchpad-Development-Tools'
-]
-
-{ #category : 'baselines' }
-BaselineOfLaunchpad >> setUpPharo11Packages: spec [
-
-	spec
-		package: 'Launchpad-Tracing-Fuel' with: [ spec requires: 'Launchpad-Tracing' ];
-		group: 'Deployment' with: 'Launchpad-Tracing-Fuel';
-		group: 'Tests' with: 'Launchpad-Tracing-Fuel'.
-
-	spec
-		package: 'Launchpad-Development-Tools'
-		with: [ spec requires: #( 'Launchpad-Applications' 'Launchpad-Configuration' ) ];
-		group: 'Tools' with: 'Launchpad-Development-Tools'
+  spec
+    package: 'Launchpad-Development-Tools'
+    with: [ spec requires: #( 'Launchpad-Applications' 'Launchpad-Configuration' ) ];
+    group: 'Tools' with: #( 'Buoy-Tools' 'Launchpad-Development-Tools' )
 ]
 
 { #category : 'baselines' }
@@ -197,39 +174,33 @@ BaselineOfLaunchpad >> setUpSUnitPackages: spec [
 { #category : 'baselines' }
 BaselineOfLaunchpad >> setUpTestPackages: spec [
 
-	spec
-		package: 'Launchpad-Configuration-Tests'
-		with: [
-			spec requires: #( 'Launchpad-Configuration'
-				   'Launchpad-SUnit' ) ];
-		group: 'Tests' with: 'Launchpad-Configuration-Tests'.
+  spec
+    package: 'Launchpad-Configuration-Tests'
+    with: [ spec requires: #( 'Launchpad-Configuration' 'Launchpad-SUnit' ) ];
+    group: 'Tests' with: 'Launchpad-Configuration-Tests'.
 
-	spec
-		package: 'Launchpad-Applications-Tests'
-		with: [
-			spec requires: #( 'Launchpad-Applications' 'Launchpad-SUnit' ) ];
-		group: 'Tests' with: 'Launchpad-Applications-Tests'.
+  spec
+    package: 'Launchpad-Applications-Tests'
+    with: [ spec requires: #( 'Launchpad-Applications' 'Launchpad-SUnit' ) ];
+    group: 'Tests' with: 'Launchpad-Applications-Tests'.
 
-	spec
-		package: 'Launchpad-Tracing-Tests'
-		with: [ spec requires: 'Launchpad-Tracing' ];
-		group: 'Tests' with: 'Launchpad-Tracing-Tests'.
+  spec
+    package: 'Launchpad-Tracing-Tests' with: [ spec requires: 'Launchpad-Tracing' ];
+    group: 'Tests' with: 'Launchpad-Tracing-Tests'.
 
-	spec
-		package: 'Launchpad-Tracing-Pharo-Tests'
-		with: [ spec requires: 'Launchpad-Tracing' ];
-		group: 'Tests' with: 'Launchpad-Tracing-Pharo-Tests'.
+  spec
+    package: 'Launchpad-Tracing-Pharo-Tests'
+    with: [ spec requires: #( 'Launchpad-Tracing' 'Launchpad-Tracing-Fuel' ) ];
+    group: 'Tests' with: 'Launchpad-Tracing-Pharo-Tests'.
 
-	spec
-		package: 'Launchpad-Commands-Tests' with: [
-			spec requires:
-					#( 'Examples' 'Launchpad-Commands' 'Launchpad-SUnit'
-					   'Hyperspace-SUnit' ) ];
-		group: 'Tests' with: 'Launchpad-Commands-Tests'.
+  spec
+    package: 'Launchpad-Commands-Tests'
+    with: [
+        spec requires: #( 'Examples' 'Launchpad-Commands' 'Launchpad-SUnit' 'Hyperspace-SUnit' ) ];
+    group: 'Tests' with: 'Launchpad-Commands-Tests'.
 
-	spec
-		package: 'Launchpad-Commands-Pharo-Tests' with: [
-			spec requires:
-					#( 'Launchpad-Commands-Tests' 'Launchpad-Commands-Pharo' ) ];
-		group: 'Tests' with: 'Launchpad-Commands-Pharo-Tests'
+  spec
+    package: 'Launchpad-Commands-Pharo-Tests'
+    with: [ spec requires: #( 'Launchpad-Commands-Tests' 'Launchpad-Commands-Pharo' ) ];
+    group: 'Tests' with: 'Launchpad-Commands-Pharo-Tests'
 ]

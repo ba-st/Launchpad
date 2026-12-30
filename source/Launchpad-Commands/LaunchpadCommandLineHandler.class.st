@@ -16,8 +16,8 @@ LaunchpadCommandLineHandler class >> activateInContext: aProcessingContext [
 { #category : 'instance creation' }
 LaunchpadCommandLineHandler class >> activateWith: aCommandLine [
 
-	^ self activateInContext: (self defaultContextForCommandLine:
-			   (self prepareSubcommand: aCommandLine))
+  ^ self activateInContext:
+      ( self defaultContextForCommandLine: ( self withoutCommandName: aCommandLine ) )
 ]
 
 { #category : 'accessing' }
@@ -40,6 +40,16 @@ LaunchpadCommandLineHandler class >> defaultContextForCommandLine: commandLine [
 LaunchpadCommandLineHandler class >> description [
 
 	^ LaunchpadRootCommand summary
+]
+
+{ #category : 'private' }
+LaunchpadCommandLineHandler class >> withoutCommandName: aCommandLine [
+
+  aCommandLine withFirstArgument: [ :argument |
+      argument = self commandName ifTrue: [
+          ^ CommandLineArguments withArguments: aCommandLine arguments allButFirst ]
+    ].
+  ^ aCommandLine
 ]
 
 { #category : 'activation' }
