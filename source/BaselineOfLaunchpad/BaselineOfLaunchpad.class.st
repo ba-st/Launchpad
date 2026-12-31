@@ -7,12 +7,12 @@ Class {
 
 { #category : 'post-load actions' }
 BaselineOfLaunchpad >> addLaunchpadLogRecordAsGlobalAndConfigureTransientClasses [
+  "Look up the classes by name: this method is compiled before the packages defining them are loaded"
 
-	Smalltalk at: #LaunchpadLogRecord put: LogRecord.
-	self configureAsTransientInstancesOfAll: {
-			ApplicationConfiguration.
-			CurrentlyRunningLaunchpadApplication.
-			LaunchpadApplication }
+  Smalltalk at: #LaunchpadLogRecord put: ( Smalltalk at: #LogRecord ).
+  self configureAsTransientInstancesOfAll:
+    ( #( ApplicationConfiguration CurrentlyRunningLaunchpadApplication
+         LaunchpadApplication ) collect: [ :className | Smalltalk at: className ] )
 ]
 
 { #category : 'baselines' }
