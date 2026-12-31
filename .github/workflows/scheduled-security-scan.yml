@@ -14,7 +14,8 @@ jobs:
       matrix:
         version:
           - latest
-          - v7
+          - v8
+          - v9
         package:
           - launchpad
           - launchpad-gs64-3.7.1
